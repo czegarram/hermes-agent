@@ -1,0 +1,13 @@
+# Datos de la cuenta de Signal (claves): nunca al repositorio
+signal-data/
+signal-data.*/
+
+# Secretos resueltos (el repositorio solo lleva env.tpl con referencias op://)
+.env
+.env.*
+
+# Dependencias y compilados
+node_modules/
+dist/
+
+.DS_Store

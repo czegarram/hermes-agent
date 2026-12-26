@@ -1,0 +1,13 @@
+ANTHROPIC_API_KEY=op://Hermes Agent/Anthropic API/credential
+OPENROUTER_API_KEY=op://Hermes Agent/OpenRouter/credential
+SIGNAL_ACCOUNT=op://Hermes Agent/Signal/account
+SIGNAL_ALLOWED_USERS=op://Hermes Agent/Signal/allowed_users
+CORREO_ANTHROPIC_API_KEY=op://Hermes Agent/Anthropic API correo/credential
+CORREO_DB_PASSWORD=op://Hermes Agent/Correo/db_password
+CORREO_CIFRADO_CLAVE=op://Hermes Agent/Correo/cifrado_clave
+CORREO_MCP_TOKEN=op://Hermes Agent/Correo/mcp_token
+MONEY_LOVER_MCP_TOKEN=op://IA Automation/money-lover-mcp-internal/credential
+GOOGLE_CLIENT_ID=op://Hermes Agent/Google OAuth/client_id
+GOOGLE_CLIENT_SECRET=op://Hermes Agent/Google OAuth/client_secret
+RESUMEN_DESTINO=op://Hermes Agent/Signal/resumen_destino
+HEALTHCHECK_URL=op://Hermes Agent/Healthchecks/ping_url

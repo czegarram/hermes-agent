@@ -1,0 +1,109 @@
+name: hermes-cesar
+
+services:
+  signal-cli:
+    build: ./signal-cli
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["-a", "${SIGNAL_ACCOUNT}", "daemon", "--http", "0.0.0.0:8080"]
+    volumes:
+      - ./signal-data:/data
+    networks: [hermes]
+    mem_limit: 512m
+
+  hermes:
+    image: nousresearch/hermes-agent:v0.23.1
+    container_name: hermes
+    restart: unless-stopped
+    command: gateway run
+    depends_on: [signal-cli, correo]
+    environment:
+      HERMES_UID: "501"
+      HERMES_GID: "20"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      SIGNAL_HTTP_URL: http://signal-cli:8080
+      SIGNAL_ACCOUNT: ${SIGNAL_ACCOUNT}
+      SIGNAL_ALLOWED_USERS: ${SIGNAL_ALLOWED_USERS}
+      SIGNAL_HOME_CHANNEL: ${SIGNAL_ALLOWED_USERS}
+      CORREO_MCP_TOKEN: ${CORREO_MCP_TOKEN}
+      MONEY_LOVER_MCP_TOKEN: ${MONEY_LOVER_MCP_TOKEN}
+      TZ: America/Montevideo
+    volumes:
+      - hermes-data:/opt/data
+    networks: [hermes, moneylover]
+    mem_limit: 1g
+
+  correo:
+    build: ./correo
+    container_name: correo
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      signal-cli:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://correo:${CORREO_DB_PASSWORD}@postgres:5432/correo
+      ANTHROPIC_API_KEY: ${CORREO_ANTHROPIC_API_KEY}
+      CORREO_CIFRADO_CLAVE: ${CORREO_CIFRADO_CLAVE}
+      CORREO_MCP_TOKEN: ${CORREO_MCP_TOKEN}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      SIGNAL_RPC_URL: http://signal-cli:8080/api/v1/rpc
+      RESUMEN_DESTINO: ${RESUMEN_DESTINO}
+      RESUMEN_HORA: "10:00"
+      RESUMEN_ZONA: America/Montevideo
+      HEALTHCHECK_URL: ${HEALTHCHECK_URL:-}
+      TZ: America/Montevideo
+    networks: [hermes, db]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8090/salud').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    user: node
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: correo
+      POSTGRES_PASSWORD: ${CORREO_DB_PASSWORD}
+      POSTGRES_DB: correo
+    volumes:
+      - correo-pg:/var/lib/postgresql/data
+    networks: [db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U correo -d correo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    mem_limit: 256m
+
+networks:
+  hermes: {}
+  # Red del proyecto money-lover (endpoint interno, puerto 8789). La crea su
+  # compose: ese proyecto tiene que estar levantado antes que este.
+  moneylover:
+    external: true
+    name: money-lover-mcp-internal
+  db:
+    internal: true
+
+volumes:
+  hermes-data:
+    external: true
+    name: hermes-cesar-data
+  correo-pg:
+    external: true
+    name: hermes-cesar-correo-pg

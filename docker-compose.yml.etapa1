@@ -1,0 +1,41 @@
+name: hermes-cesar
+
+services:
+  signal-cli:
+    build: ./signal-cli
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["-a", "${SIGNAL_ACCOUNT}", "daemon", "--http", "0.0.0.0:8080"]
+    volumes:
+      - ./signal-data:/data
+    networks: [hermes]
+    mem_limit: 512m
+
+  hermes:
+    image: nousresearch/hermes-agent:v0.23.1
+    container_name: hermes
+    restart: unless-stopped
+    command: gateway run
+    depends_on: [signal-cli]
+    environment:
+      HERMES_UID: "501"
+      HERMES_GID: "20"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      SIGNAL_HTTP_URL: http://signal-cli:8080
+      SIGNAL_ACCOUNT: ${SIGNAL_ACCOUNT}
+      SIGNAL_ALLOWED_USERS: ${SIGNAL_ALLOWED_USERS}
+      SIGNAL_HOME_CHANNEL: ${SIGNAL_ALLOWED_USERS}
+      TZ: America/Montevideo
+    volumes:
+      - hermes-data:/opt/data
+    networks: [hermes]
+    mem_limit: 1g
+
+networks:
+  hermes: {}
+
+volumes:
+  hermes-data:
+    external: true
+    name: hermes-cesar-data

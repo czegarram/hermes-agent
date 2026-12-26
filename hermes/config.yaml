@@ -1,0 +1,79 @@
+model:
+  provider: anthropic
+  default: claude-sonnet-5-5
+
+auxiliary:
+  compression:
+    provider: anthropic
+    model: claude-haiku-5-5
+    fallback_chain:
+      - provider: openrouter
+        model: anthropic/claude-haiku-5.5
+
+auth:
+  adopt_external_logins: false
+
+toolsets:
+  - clarify
+  - memory
+  - session_search
+  - cronjob
+  - todo
+
+agent:
+  disabled_toolsets:
+    - terminal
+    - file
+    - browser
+    - code_execution
+    - web
+    - search
+    - delegation
+    - skills
+    - computer_use
+    - connections
+    - image_gen
+    - video_gen
+    - vision
+    - tts
+
+approvals:
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+  write_approval: true
+
+unauthorized_dm_behavior: ignore
+_config_version: 53
+onboarding:
+  seen:
+    profile_build_offered: true
+
+fallback_providers:
+  - provider: openrouter
+    model: anthropic/claude-haiku-5.5
+
+provider_routing:
+  data_collection: "deny"
+  only: ["anthropic", "amazon-bedrock", "google-vertex"]
+mcp_servers:
+  correo:
+    url: "http://correo:8090/mcp"
+    headers:
+      Authorization: "Bearer ${CORREO_MCP_TOKEN}"
+    sampling:
+      enabled: false
+  money_lover:
+    url: "http://money-lover-mcp:8789/mcp"
+    headers:
+      Authorization: "Bearer ${MONEY_LOVER_MCP_TOKEN}"
+    sampling:
+      enabled: false
+tools:
+  tool_search:
+    enabled: "off"
